@@ -1,0 +1,66 @@
+name: AWS re/Start job dispatcher
+description: Dispatch private backend KC and lab workflows without copying backend code to the caller.
+inputs:
+  token:
+    description: Fine-grained token with Actions write on the backend repository
+    required: true
+  account:
+    description: Account ID configured in the backend repository
+    required: true
+  mode:
+    description: both, kcs, or labs
+    required: false
+    default: both
+  kc_parallel:
+    description: Maximum simultaneous KC jobs for one learner
+    required: false
+    default: '12'
+  lab_parallel:
+    description: Concurrent lab workers in one shared Vocareum session
+    required: false
+    default: '12'
+  agree_terms:
+    description: Set true only after the learner authorizes Vocareum Terms acceptance
+    required: false
+    default: 'false'
+  backend_owner:
+    description: Owner of the backend repository
+    required: false
+    default: M4N0J-KUM4R
+  backend_repo:
+    description: Backend repository name
+    required: false
+    default: aws-lab-kc-ci
+  backend_ref:
+    description: Backend branch or tag
+    required: false
+    default: main
+outputs:
+  kc_run_id:
+    description: Dispatched KC workflow run ID, when returned by GitHub
+    value: ${{ steps.dispatch.outputs.kc_run_id }}
+  kc_run_url:
+    description: Dispatched KC workflow run URL, when returned by GitHub
+    value: ${{ steps.dispatch.outputs.kc_run_url }}
+  lab_run_id:
+    description: Dispatched lab workflow run ID, when returned by GitHub
+    value: ${{ steps.dispatch.outputs.lab_run_id }}
+  lab_run_url:
+    description: Dispatched lab workflow run URL, when returned by GitHub
+    value: ${{ steps.dispatch.outputs.lab_run_url }}
+runs:
+  using: composite
+  steps:
+    - id: dispatch
+      shell: bash
+      env:
+        BACKEND_TOKEN: ${{ inputs.token }}
+        ACCOUNT_ID: ${{ inputs.account }}
+        MODE: ${{ inputs.mode }}
+        KC_PARALLEL: ${{ inputs.kc_parallel }}
+        LAB_PARALLEL: ${{ inputs.lab_parallel }}
+        AGREE_TERMS: ${{ inputs.agree_terms }}
+        BACKEND_OWNER: ${{ inputs.backend_owner }}
+        BACKEND_REPO: ${{ inputs.backend_repo }}
+        BACKEND_REF: ${{ inputs.backend_ref }}
+      run: bash "$GITHUB_ACTION_PATH/dispatch.sh"

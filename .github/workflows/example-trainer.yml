@@ -1,0 +1,31 @@
+name: Run AWS re/Start learner
+on:
+  workflow_dispatch:
+    inputs:
+      account:
+        description: Backend account ID for this learner
+        required: true
+        type: string
+      mode:
+        description: Which lanes to start
+        required: false
+        default: both
+        type: choice
+        options: [both, kcs, labs]
+      agree_terms:
+        description: Accept Vocareum Terms if prompted (only with learner approval)
+        required: false
+        default: false
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: M4N0J-KUM4R/aws-restart-dispatch-action@v1
+        with:
+          token: ${{ secrets.AWS_RESTART_DISPATCH_TOKEN }}
+          account: ${{ inputs.account }}
+          mode: ${{ inputs.mode }}
+          agree_terms: ${{ inputs.agree_terms }}
