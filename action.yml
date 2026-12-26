@@ -14,11 +14,11 @@ inputs:
   kc_parallel:
     description: Maximum simultaneous KC jobs for one learner
     required: false
-    default: '12'
+    default: '30'
   lab_parallel:
     description: Concurrent lab workers in one shared Vocareum session
     required: false
-    default: '12'
+    default: '8'
   agree_terms:
     description: Set true only after the learner authorizes Vocareum Terms acceptance
     required: false
